@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e5e7eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cain Material">
+<link rel="apple-touch-icon" sizes="180x180" href="logo.jpg">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<title>Cain Aluminium – Material Cost Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:10px 12px 28px;background:#f2f3f5;color:#202124;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+.head,.card{background:#fff;border:1px solid #e1e4e8;border-radius:14px;padding:14px;margin:10px 0}.head{background:#e5e7eb;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-weight:800;font-size:18px}.sub,.note,label{color:#68717d;font-size:12px}.logo{width:58px;height:58px;object-fit:contain}
+h2{font-size:16px;margin:0 0 12px}.sectiontag{font-size:11px;color:#68717d;font-weight:700;letter-spacing:.5px;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label{display:block;margin-bottom:5px}input,select{width:100%;min-width:0;border:1px solid #d5d9df;border-radius:8px;padding:9px 8px;font-size:15px;background:#fff;color:#202124}
+.full{grid-column:1/-1}
+.sum{display:flex;justify-content:space-between;gap:10px;align-items:center}
+button{border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:#252a31;color:white;width:100%;margin-top:8px}.secondary{background:#e9edf1;color:#202124}
+.danger{background:#fff0ef;color:#b42318;padding:0;height:36px;width:100%;font-size:14px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.note{line-height:1.45;margin-top:9px}.result{background:#f5f6f7;padding:10px;border-radius:9px;margin-top:9px;font-size:13px;white-space:pre-line;line-height:1.5}
+.sum{padding:9px 0;border-bottom:1px solid #e5e7eb}.sum:last-child{border:0}.total{font-size:19px;font-weight:800}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tab{background:#dfe3e8;color:#333}.tab.active{background:#252a31;color:#fff}
+.panel{display:none}.panel.active{display:block}footer{text-align:center;color:#68717d;font-size:11px;padding:12px}
+.rowhead,.rowline{display:grid;align-items:center;gap:6px}
+.boxgrid{grid-template-columns:26px 1fr 1fr 1fr 48px 32px}
+.partgrid{grid-template-columns:26px 1fr 1fr 54px 32px}
+.miscgrid{grid-template-columns:26px 1fr 100px 32px}
+.doorgrid{grid-template-columns:26px 1fr 1fr 54px 32px}
+.rowhead{font-size:11px;font-weight:700;color:#68717d;text-align:center;margin-bottom:6px;padding:0 2px}
+.rowline{margin-bottom:7px}
+.rowline input{text-align:center;padding:8px 4px;font-size:15px}
+.miscgrid input[type="text"]{text-align:left;padding:8px 8px}
+.rowno{font-size:13px;font-weight:700;color:#68717d;text-align:center}
+.price3 input{text-align:center}
+@media(min-width:600px){body{max-width:620px;margin:auto}}
+</style></head>
+<body>
+<header class="head"><div><div class="brand">MATERIAL COST CALCULATOR</div><div class="sub">Cain Aluminium · Pengiraan kos material</div></div><img class="logo" src="logo.jpg" onerror="this.style.display='none'" alt="Logo"></header>
+<div class="tabs"><button class="tab active" data-tab="body">SET BODY KABINET</button><button class="tab" data-tab="door">SET PINTU</button></div>
+
+<div id="body" class="panel active">
+<section class="card">
+ <div class="sectiontag">01 · HARGA MATERIAL BODY (RM)</div><h2>Harga material</h2>
+ <div class="grid3 price3">
+  <div><label style="text-align:center">Alum (20')</label><input id="bFramePrice" type="number" min="0" step=".01" value="50"></div>
+  <div><label style="text-align:center">ACP (4×8')</label><input id="bAcpPrice" type="number" min="0" step=".01" value="70"></div>
+  <div><label style="text-align:center">Braket (1 bj)</label><input id="bBracketPrice" type="number" min="0" step=".01" value="0.60"></div>
+ </div>
+</section>
+<section class="card">
+ <div class="sectiontag">02 · SET KOTAK KABINET</div><h2>Senarai kotak (inci)</h2>
+ <div class="rowhead boxgrid"><span>No.</span><span>Depth</span><span>Tinggi</span><span>Panjang</span><span>Qty</span><span></span></div>
+ <div id="boxes"></div><button class="primary" id="addBox">＋ Tambah kotak</button>
+ <div class="note">Setiap kotak: 2 dinding sisi + bumbung + lantai + 1 rak (berframe &amp; 4 braket/panel = 20 braket) + 1 dinding belakang (ACP sahaja).</div>
+</section>
+<section class="card">
+ <div class="sectiontag">03 · EXTRA PARTITION</div><h2>Partition tambahan (inci)</h2>
+ <div class="rowhead partgrid"><span>No.</span><span>Lebar</span><span>Panjang</span><span>Qty</span><span></span></div>
+ <div id="parts"></div><button class="primary" id="addPart">＋ Tambah partition</button>
+ <div class="note">Setiap partition: 1 panel berframe (keliling 2×(lebar+panjang)) &amp; 4 braket.</div>
+</section>
+<section class="card">
+ <div class="sectiontag">04 · KOS LAIN-LAIN</div><h2>Kos tambahan (RM)</h2>
+ <div class="rowhead miscgrid"><span>No.</span><span style="text-align:left;padding-left:4px">Item</span><span>Kos (RM)</span><span></span></div>
+ <div id="miscs"></div><button class="primary" id="addMisc">＋ Tambah kos lain-lain</button>
+</section>
+<section class="card">
+ <div class="sectiontag">05 · JUMLAH KOS BODY</div><h2>Ringkasan body kabinet</h2>
+ <div class="sum"><span>Jumlah frame (<b id="bBars">0 batang</b>)</span><b id="bFrameCost">RM 0.00</b></div>
+ <div class="sum"><span>Jumlah ACP (<b id="bSheets">0 keping</b>)</span><b id="bAcpCost">RM 0.00</b></div>
+ <div class="sum"><span>Jumlah braket (<b id="bBrackets">0 biji</b>)</span><b id="bBracketCost">RM 0.00</b></div>
+ <div class="sum"><span>Jumlah kos lain-lain</span><b id="bMiscCost">RM 0.00</b></div>
+ <div class="sum total"><span>JUMLAH KOS BODY</span><b id="bTotal">RM 0.00</b></div>
+</section>
+</div>
+
+<div id="door" class="panel">
+<section class="card">
+ <div class="sectiontag">01 · JENIS PINTU</div><h2>Pilih jenis pintu</h2>
+ <select id="dType">
+  <option value="ACP">ACP</option>
+  <option value="3G glass">3G glass</option>
+  <option value="4G glass">4G glass</option>
+  <option value="EURO">EURO</option>
+ </select>
+</section>
+<section class="card">
+ <div class="sectiontag">02 · HARGA MATERIAL PINTU</div><h2>Harga material</h2>
+ <div class="grid">
+  <div><label>Harga frame / batang 20 kaki (RM)</label><input id="dFramePrice" type="number" min="0" step=".01" value="50"></div>
+  <div><label>Harga panel tengah / sqft (RM)</label><input id="dPanelPrice" type="number" min="0" step=".01" value="0"></div>
+ </div><div class="note">Harga pintu diasingkan daripada harga body. Masukkan harga panel mengikut material pintu yang dipilih di atas.</div>
+</section>
+<section class="card">
+ <div class="sectiontag">03 · SENARAI PINTU</div><h2>Senarai pintu (inci)</h2>
+ <div class="rowhead doorgrid"><span>No.</span><span>Lebar</span><span>Tinggi</span><span>Qty</span><span></span></div>
+ <div id="doors"></div><button class="primary" id="addDoor">＋ Tambah pintu</button>
+ <div class="note">Keluasan panel tengah (sqft) dikira automatik daripada Lebar × Tinggi ÷ 144.</div>
+</section>
+<section class="card">
+ <div class="sectiontag">04 · JUMLAH KOS PINTU</div><h2>Ringkasan pintu (<span id="dTypeLabel">ACP</span>)</h2>
+ <div class="sum"><span>Jumlah pintu</span><b id="dCount">0 unit</b></div>
+ <div class="sum"><span>Jumlah panjang frame</span><b id="dFeet">0.00 kaki</b></div>
+ <div class="sum"><span>Keperluan frame 20 kaki</span><b id="dBars">0 batang</b></div>
+ <div class="sum"><span>Jumlah panel tengah</span><b id="dSqft">0.00 sqft</b></div>
+ <div class="sum"><span>Kos frame</span><b id="dFrameCost">RM 0.00</b></div>
+ <div class="sum"><span>Kos panel</span><b id="dPanelCost">RM 0.00</b></div>
+ <div class="sum total"><span>JUMLAH KOS PINTU</span><b id="dTotal">RM 0.00</b></div>
+</section>
+</div>
+<section class="card"><h2>Ringkasan keseluruhan</h2><div class="sum"><span>Jumlah kos body kabinet</span><b id="allBody">RM 0.00</b></div><div class="sum"><span>Jumlah kos pintu</span><b id="allDoor">RM 0.00</b></div><div class="sum total"><span>BODY + PINTU</span><b id="allTotal">RM 0.00</b></div><div class="actions"><button class="secondary" id="copy">Salin ringkasan</button><button class="secondary" id="reset">Reset semua</button></div></section>
+<footer>Cain Aluminium · Data disimpan secara automatik pada peranti ini</footer>
+
+<script>
+const $=id=>document.getElementById(id), val=x=>Math.max(0,Number(x)||0), money=n=>'RM '+n.toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+let boxes=[],parts=[],miscs=[],doors=[];
+function save(){try{localStorage.setItem('cain_material_cost_v8',JSON.stringify({boxes,parts,miscs,doors,dType:$('dType').value,prices:['bFramePrice','bAcpPrice','bBracketPrice','dFramePrice','dPanelPrice'].map(id=>$(id).value)}))}catch(e){}}
+function addBox(d={}){boxes.push({depth:d.depth||'',height:d.height||'',length:d.length||'',qty:d.qty||1});renderBoxes()}
+function addPart(d={}){parts.push({width:d.width||'',length:d.length||d.height||'',qty:d.qty||1});renderParts()}
+function addMisc(d={}){miscs.push({item:d.item||'',cost:d.cost||''});renderMiscs()}
+function addDoor(d={}){doors.push({w:d.w||'',h:d.h||'',q:d.q||1});renderDoors()}
+function renderBoxes(){
+ $('boxes').innerHTML='';
+ boxes.forEach((d,i)=>{
+  let e=document.createElement('div');
+  e.className='rowline boxgrid';
+  e.innerHTML=`<span class="rowno">${i+1}</span><input type="number" min="0" step=".01" inputmode="decimal" placeholder="13" value="${d.depth}" data-b="${i}" data-k="depth"><input type="number" min="0" step=".01" inputmode="decimal" placeholder="30" value="${d.height}" data-b="${i}" data-k="height"><input type="number" min="0" step=".01" inputmode="decimal" placeholder="36" value="${d.length}" data-b="${i}" data-k="length"><input type="number" min="0" step="1" inputmode="numeric" value="${d.qty}" data-b="${i}" data-k="qty"><button class="danger" data-bdel="${i}" title="Padam">✕</button>`;
+  $('boxes').appendChild(e);
+ });
+ document.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('input',()=>{boxes[+x.dataset.b][x.dataset.k]=x.value;calcBody()}));
+ document.querySelectorAll('[data-bdel]').forEach(x=>x.addEventListener('click',()=>{boxes.splice(+x.dataset.bdel,1);renderBoxes()}));calcBody()
+}
+function renderParts(){
+ $('parts').innerHTML='';
+ parts.forEach((d,i)=>{
+  let e=document.createElement('div');
+  e.className='rowline partgrid';
+  e.innerHTML=`<span class="rowno">${i+1}</span><input type="number" min="0" step=".01" inputmode="decimal" placeholder="13" value="${d.width}" data-p="${i}" data-k="width"><input type="number" min="0" step=".01" inputmode="decimal" placeholder="30" value="${d.length}" data-p="${i}" data-k="length"><input type="number" min="0" step="1" inputmode="numeric" value="${d.qty}" data-p="${i}" data-k="qty"><button class="danger" data-pdel="${i}" title="Padam">✕</button>`;
+  $('parts').appendChild(e);
+ });
+ document.querySelectorAll('[data-p]').forEach(x=>x.addEventListener('input',()=>{parts[+x.dataset.p][x.dataset.k]=x.value;calcBody()}));
+ document.querySelectorAll('[data-pdel]').forEach(x=>x.addEventListener('click',()=>{parts.splice(+x.dataset.pdel,1);renderParts()}));calcBody()
+}
+function renderMiscs(){
+ $('miscs').innerHTML='';
+ miscs.forEach((d,i)=>{
+  let e=document.createElement('div');
+  e.className='rowline miscgrid';
+  e.innerHTML=`<span class="rowno">${i+1}</span><input type="text" placeholder="Contoh: Skru / Silikon / Gam" value="${d.item}" data-m="${i}" data-k="item"><input type="number" min="0" step=".01" inputmode="decimal" placeholder="0.00" value="${d.cost}" data-m="${i}" data-k="cost"><button class="danger" data-mdel="${i}" title="Padam">✕</button>`;
+  $('miscs').appendChild(e);
+ });
+ document.querySelectorAll('[data-m]').forEach(x=>x.addEventListener('input',()=>{miscs[+x.dataset.m][x.dataset.k]=x.value;calcBody()}));
+ document.querySelectorAll('[data-mdel]').forEach(x=>x.addEventListener('click',()=>{miscs.splice(+x.dataset.mdel,1);renderMiscs()}));calcBody()
+}
+function renderDoors(){
+ $('doors').innerHTML='';
+ doors.forEach((d,i)=>{
+  let e=document.createElement('div');
+  e.className='rowline doorgrid';
+  e.innerHTML=`<span class="rowno">${i+1}</span><input type="number" min="0" step=".01" inputmode="decimal" placeholder="18" value="${d.w}" data-d="${i}" data-k="w"><input type="number" min="0" step=".01" inputmode="decimal" placeholder="30" value="${d.h}" data-d="${i}" data-k="h"><input type="number" min="0" step="1" inputmode="numeric" value="${d.q}" data-d="${i}" data-k="q"><button class="danger" data-ddel="${i}" title="Padam">✕</button>`;
+  $('doors').appendChild(e);
+ });
+ document.querySelectorAll('[data-d]').forEach(x=>x.addEventListener('input',()=>{doors[+x.dataset.d][x.dataset.k]=x.value;calcDoor()}));
+ document.querySelectorAll('[data-ddel]').forEach(x=>x.addEventListener('click',()=>{doors.splice(+x.dataset.ddel,1);renderDoors()}));calcDoor()
+}
+function calcBody(){
+ let totalFrameInches=0;
+ let totalAcpSqft=0;
+ let totalBrackets=0;
+
+ boxes.forEach(d=>{
+  let dep=val(d.depth), h=val(d.height), l=val(d.length), q=val(d.qty);
+  if(!q)return;
+  let sideFrame = 2 * (dep + h);
+  let topBotShelfFrame = 2 * (dep + l);
+  let boxFrameIn = (2 * sideFrame + 3 * topBotShelfFrame) * q;
+  totalFrameInches += boxFrameIn;
+
+  let boxSqIn = (2 * dep * h + 3 * dep * l + l * h) * q;
+  totalAcpSqft += boxSqIn / 144;
+
+  totalBrackets += q * 5 * 4;
+ });
+
+ parts.forEach(d=>{
+  let w=val(d.width), l=val(d.length), q=val(d.qty);
+  if(!q)return;
+  totalFrameInches += 2 * (w + l) * q;
+  totalAcpSqft += (w * l * q) / 144;
+  totalBrackets += q * 4;
+ });
+
+ let miscCost=0;
+ miscs.forEach(d=>{miscCost+=val(d.cost)});
+
+ let feet = totalFrameInches / 12;
+ let bars = feet > 0 ? Math.ceil(feet / 20) : 0;
+ let sheets = totalAcpSqft > 0 ? Math.ceil(totalAcpSqft / 32) : 0;
+ let brackets = totalBrackets;
+
+ let frameCost = bars * val($('bFramePrice').value);
+ let acpCost = sheets * val($('bAcpPrice').value);
+ let bracketCost = brackets * val($('bBracketPrice').value);
+ let total = frameCost + acpCost + bracketCost + miscCost;
+
+ $('bBars').textContent = bars + ' batang';
+ $('bSheets').textContent = sheets + ' keping';
+ $('bBrackets').textContent = brackets + ' biji';
+ $('bFrameCost').textContent = money(frameCost);
+ $('bAcpCost').textContent = money(acpCost);
+ $('bBracketCost').textContent = money(bracketCost);
+ $('bMiscCost').textContent = money(miscCost);
+ $('bTotal').textContent = money(total);
+ $('allBody').textContent = money(total);
+ calcGrand();
+ save();
+}
+function calcDoor(){
+ let count=0, feet=0, sq=0;
+ doors.forEach(d=>{
+  let w=val(d.w), h=val(d.h), q=val(d.q);
+  if(!q)return;
+  count += q;
+  feet += (2 * (w + h) / 12) * q;
+  sq += ((w * h) / 144) * q;
+ });
+ let bars = feet > 0 ? Math.ceil(feet / 20) : 0;
+ let fc = bars * val($('dFramePrice').value);
+ let pc = sq * val($('dPanelPrice').value);
+ let total = fc + pc;
+ $('dTypeLabel').textContent = $('dType').value;
+ $('dCount').textContent = count + ' unit';
+ $('dFeet').textContent = feet.toFixed(2) + ' kaki';
+ $('dBars').textContent = bars + ' batang';
+ $('dSqft').textContent = sq.toFixed(2) + ' sqft';
+ $('dFrameCost').textContent = money(fc);
+ $('dPanelCost').textContent = money(pc);
+ $('dTotal').textContent = money(total);
+ $('allDoor').textContent = money(total);
+ calcGrand();
+ save();
+}
+function calcGrand(){let a=Number(($('bTotal').textContent||'').replace(/[^\d.]/g,''))||0,b=Number(($('dTotal').textContent||'').replace(/[^\d.]/g,''))||0;$('allTotal').textContent=money(a+b)}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab))}));
+$('addBox').onclick=()=>addBox();$('addPart').onclick=()=>addPart();$('addMisc').onclick=()=>addMisc();$('addDoor').onclick=()=>addDoor();
+$('dType').addEventListener('change',calcDoor);
+['bFramePrice','bAcpPrice','bBracketPrice'].forEach(id=>$(id).addEventListener('input',calcBody));['dFramePrice','dPanelPrice'].forEach(id=>$(id).addEventListener('input',calcDoor));
+$('reset').onclick=()=>{if(confirm('Reset semua pengiraan?')){try{localStorage.removeItem('cain_material_cost_v8')}catch(e){}boxes=[];parts=[];miscs=[];doors=[];$('dType').value='ACP';['bFramePrice','dFramePrice'].forEach(id=>$(id).value=50);$('bAcpPrice').value=70;$('bBracketPrice').value=.60;$('dPanelPrice').value=0;renderBoxes();renderParts();renderMiscs();renderDoors()}};
+$('copy').onclick=async()=>{let t=`CAIN ALUMINIUM – MATERIAL COST\nBODY KABINET\nFrame: ${$('bBars').textContent} (${$('bFrameCost').textContent})\nACP: ${$('bSheets').textContent} (${$('bAcpCost').textContent})\nBraket: ${$('bBrackets').textContent} (${$('bBracketCost').textContent})\nKos lain-lain: ${$('bMiscCost').textContent}\nJUMLAH KOS BODY: ${$('bTotal').textContent}\n\nPINTU (${$('dType').value})\nJumlah: ${$('dCount').textContent}\nFrame: ${$('dBars').textContent} (${$('dFrameCost').textContent})\nPanel: ${$('dSqft').textContent} (${$('dPanelCost').textContent})\nJUMLAH KOS PINTU: ${$('dTotal').textContent}\n\nBODY + PINTU: ${$('allTotal').textContent}`;try{await navigator.clipboard.writeText(t);alert('Ringkasan disalin.')}catch(e){prompt('Salin ringkasan:',t)}};
+try{let x=JSON.parse(localStorage.getItem('cain_material_cost_v8')||'null');if(x){boxes=x.boxes||[];parts=x.parts||[];miscs=x.miscs||[];doors=x.doors||[];if(x.dType)$('dType').value=x.dType;['bFramePrice','bAcpPrice','bBracketPrice','dFramePrice','dPanelPrice'].forEach((id,i)=>{if(x.prices?.[i]!==undefined)$(id).value=x.prices[i]})}}catch(e){}
+if(!boxes.length)addBox({depth:13,height:30,length:36,qty:1});else renderBoxes();renderParts();renderMiscs();if(!doors.length)addDoor();else renderDoors();
+</script></body></html>
